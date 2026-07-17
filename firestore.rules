@@ -1,0 +1,102 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isManager() {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/employees/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/employees/$(request.auth.uid)).data.role == 'manager';
+    }
+
+    function isOwner(uid) {
+      return isAuthenticated() && request.auth.uid == uid;
+    }
+
+
+    // Employees — public read for setup check; write restricted to auth users
+    match /employees/{uid} {
+      allow read: if true; // needed for first-time setup check (no auth yet)
+      allow write: if isManager() || isOwner(uid);
+      allow update, delete: if isAuthenticated() && resource.data.email == request.auth.token.email;
+    }
+
+    // Products — readable by all, writable by managers
+    match /products/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isManager();
+      
+      // Recipe subcollection
+      match /recipe/{recipeId} {
+        allow read: if isAuthenticated();
+        allow write: if isManager();
+      }
+    }
+
+    // Raw Ingredients — readable by all, writable by authenticated staff
+    match /raw_ingredients/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Finished Stock — readable by all, deductions by authenticated (batch enforced)
+    match /finished_stock/{id} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Daily Stock (raw stock-in records)
+    match /daily_stock/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isManager();
+    }
+
+    // Shift Requests — cashier creates, manager updates
+    match /shiftRequests/{id} {
+      allow read: if isAuthenticated() &&
+        (resource.data.cashierUid == request.auth.uid ||
+         resource.data.managerUid == request.auth.uid);
+      allow create: if isAuthenticated() &&
+        request.resource.data.cashierUid == request.auth.uid;
+      allow update: if isAuthenticated() &&
+        resource.data.managerUid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'respondedAt']);
+    }
+
+    // Shifts — cashier creates, manager can read all
+    match /shifts/{id} {
+      allow read: if isAuthenticated() &&
+        (resource.data.cashierUid == request.auth.uid || isManager());
+      allow create: if isAuthenticated() &&
+        request.resource.data.cashierUid == request.auth.uid;
+      allow update: if isAuthenticated() &&
+        (resource.data.cashierUid == request.auth.uid || isManager());
+    }
+
+    // Transactions — only writable if authenticated (shift enforcement in app + Cloud Function)
+    match /transactions/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isManager();
+    }
+
+    // Transaction Items
+    match /transaction_items/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isManager();
+    }
+
+    // Stock Ledger — append-only for authenticated, manager can read all
+    match /stock_ledger/{id} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isManager();
+    }
+  }
+}

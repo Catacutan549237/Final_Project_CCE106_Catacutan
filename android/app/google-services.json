@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "784137973502",
+    "project_id": "ae-grilling-station",
+    "storage_bucket": "ae-grilling-station.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:784137973502:android:5553594a68aeaa25fd3faf",
+        "android_client_info": {
+          "package_name": "com.example.ae_grilling_stationf"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "784137973502-6ore8188ka54l5mmeh3ii65icv5enc1r.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.ae_grilling_stationf",
+            "certificate_hash": "4fe64621605de9cf57175ef8924ff2dae2b71bad"
+          }
+        },
+        {
+          "client_id": "784137973502-f5pujtrf9d3fig9r859oeat01oujku4p.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCdH1rQLrj6qy_7nfBNQjTXBqbsa-3Anx4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "784137973502-f5pujtrf9d3fig9r859oeat01oujku4p.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "784137973502-n8mcnch6rhgo8pm26b7mn4n21nnidsga.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.aeGrillingStationf"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
